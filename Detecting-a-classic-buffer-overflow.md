@@ -93,12 +93,12 @@ gives this output
 ```
 The jump target at line 52 is tainted. Taint flows from value to func to the jump.
 
-You can generate the taint graph by running:
+Generate the taint graph by running:
 ```
 valgrind --tool=taintgrind -- taintgrind/tests/misprint 12 134513924 2>&1 | python taintgrind/log2dot.py | tee misprint.dot
 dot -Tpng misprint.dot -o misprint.png
 ```
-The taint graph is equally hard to tell, but I tried to highlight the tainted jump in red.
+The tainted jump is highlighted in red.
 ![misprint](https://github.com/wmkhoo/taintgrind/raw/master/images/misprint.png)
 
 Credit to Giuseppe Di Guglielmo for the test case
