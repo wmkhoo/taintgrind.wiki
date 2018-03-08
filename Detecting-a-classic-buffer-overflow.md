@@ -20,8 +20,6 @@ void secret_function()
 
 int main(int argc, char** argv)
 {
-    TNT_START_PRINT();
-
     int i;
     int val;
     int iter;
@@ -50,8 +48,6 @@ int main(int argc, char** argv)
      */
     func();
 
-    TNT_STOP_PRINT();
-
     return(0);
 }
 ```
@@ -60,7 +56,13 @@ Compile the application:
 
 `$ cc   -g -O0 -fno-inline -fno-omit-frame-pointer -fno-stack-protector -m32 misprint.c -o misprint`
 
-And run it with "safe" parameters, it simply prints Hello World.
+or run
+
+`make check`
+
+To compile taintgrind/tests/misprint.c
+
+Run it with "safe" parameters, it simply prints Hello World.
 
 ```
 $ ./misprint 1 1
