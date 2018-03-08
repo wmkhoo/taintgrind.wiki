@@ -1,4 +1,4 @@
-A classical example would be:
+A classical example would be (see also [misprint.c](https://github.com/wmkhoo/taintgrind/blob/master/tests/misprint.c)):
 
 ```
 /* misprint.c */
