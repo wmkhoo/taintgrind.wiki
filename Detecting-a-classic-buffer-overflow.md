@@ -4,6 +4,7 @@ A classical example would be (see also [misprint.c](https://github.com/wmkhoo/ta
 /* misprint.c */
 #include <stdio.h>
 #include <stdlib.h>
+#include "taintgrind.h"
 
 void hello_function()
 {
@@ -32,10 +33,12 @@ int main(int argc, char** argv)
     iter = atoi(argv[1]);
     val = atoi(argv[2]);
 
+    TNT_MAKE_MEM_TAINTED(&val, sizeof(val));
+
     /* It should print Hello World! */
     func = &hello_function; 
 
-    canary = UNINTIALIZED;
+    //canary = UNINTIALIZED;
 
     /* If iter > 10 then a buffer overflow will occur */
     for (i = 0; i < iter; i++)
@@ -69,7 +72,7 @@ $ ./misprint 1 1
 INFO: Hello World!
 ```
 
-If I run it with parameters that lead to a buffer overrun attack (you may have to find the pointer to the secret function):
+Run it with parameters that lead to a buffer overrun attack (you may have to find the pointer to the secret function):
  
 ```
 $ VAL=`readelf -s misprint | grep secret_function | awk '{print $2}'` && printf "%d\n" 0x$VAL
@@ -82,14 +85,14 @@ Running this test case with
 `valgrind --tool=taintgrind -- taintgrind/tests/misprint 12 134513924`
 gives this output
 ```
-0x8048615: main (misprint.c:45) | STORE t18_10366 = t14_7982 | 0x8048504 | 0xffffffff | canary <- t14_7982
+0x8048615: main (misprint.c:45) | STle(t59) = t55 | Store | 0x8048504 | canary <- t55_448
 ...
-0x8048623: main (misprint.c:44) | t55_450 = LOAD I32 t53_1077 | 0x8048504 | 0xffffffff | t55_450 <- val
+0x8048623: main (misprint.c:44) | t14 = LDle:I32(t12) | Load | 0x8048504 | t14_7979 <- val
 ...
-0x8048615: main (misprint.c:45) | STORE t59_291 = t55_450 | 0x8048504 | 0xffffffff | func <- t55_450
+0x8048615: main (misprint.c:45) | STle(t18) = t14 | Store | 0x8048504 | func <- t14_7979
 ...
-0x8048625: main (misprint.c:52) | t5_11953 = LOAD I32 t3_7605 | 0x8048504 | 0xffffffff | t5_11953 <- func
-0x8048628: main (misprint.c:52) | JMP t5_11953 | 0x8048504 | 0xffffffff | t5_11953
+0x8048625: main (misprint.c:52) | t5 = LDle:I32(t3) | Load | 0x8048504 | t5_11954 <- func
+0x8048628: main (misprint.c:52) | JMP t5_11953 | Jmp | 0x8048504 | t5_11954
 ```
 The jump target at line 52 is tainted. Taint flows from value to func to the jump.
 
