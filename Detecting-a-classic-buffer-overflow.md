@@ -57,7 +57,7 @@ int main(int argc, char** argv)
 
 Compile the application:
 
-`$ cc -g -O0 -Ipath/to/taintgrind.h -fno-inline -fno-omit-frame-pointer -fno-stack-protector -m32 misprint.c -o misprint`
+`$ cc -g -O0 -Ipath/to/taintgrind -fno-inline -fno-omit-frame-pointer -fno-stack-protector -m32 misprint.c -o misprint`
 
 or run
 
