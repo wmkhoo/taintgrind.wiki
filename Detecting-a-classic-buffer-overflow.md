@@ -33,7 +33,7 @@ int main(int argc, char** argv)
     iter = atoi(argv[1]);
     val = atoi(argv[2]);
 
-    TNT_MAKE_MEM_TAINTED(&val, sizeof(val));
+    TNT_TAINT(&val, sizeof(val));
 
     /* It should print Hello World! */
     func = &hello_function; 
