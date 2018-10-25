@@ -102,6 +102,6 @@ valgrind --tool=taintgrind -- taintgrind/tests/misprint 12 134513924 2>&1 | pyth
 dot -Tpng misprint.dot -o misprint.png
 ```
 The tainted jump is highlighted in red.
-![misprint](https://github.com/wmkhoo/taintgrind/raw/master/images/misprint.png)
+![misprint](https://github.com/wmkhoo/taintgrind/blob/assets/misprint.png?raw=true)
 
 Credit to Giuseppe Di Guglielmo for the test case
