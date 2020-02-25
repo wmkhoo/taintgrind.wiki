@@ -21,7 +21,7 @@ Consider the heartbleed bug (CVE-2014-0160) in function dtls1_process_heartbeat 
 57: r = dtls1_write_bytes(s, TLS1_RT_HEARTBEAT, buffer, 3 + payload + padding);
 ```
 
-The bug is on line 53, because payload, which is read directly from the packet, is passed to memcpy causing an out-of-bounds read.
+The bug is on line 53, because payload, the size field passed to memcpy, is tainted, causing an out-of-bounds read.
 The output of tg is 682 lines.
 With the --head=yes option, the output is reduced to 70 lines:
 
