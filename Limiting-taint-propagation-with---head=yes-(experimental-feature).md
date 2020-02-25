@@ -8,19 +8,20 @@ Besides limiting the variables or bytes, another way is to limit how far the tai
 Consider the heartbleed bug (CVE-2014-0160) in function dtls1_process_heartbeat (tests/heartbleed.c):
 
 ```
-1: n2s(p, payload);
+24: n2s(p, payload);
+25: pl = p;
 ...
-2: unsigned char *buffer, *bp;
-3: buffer = OPENSSL_malloc(1 + 2 + payload + padding);
-4: bp = buffer;
-5: *bp++ = 0;
-6: s2n(payload, bp);
-7: memcpy(bp, pl, payload);
-8: RAND_pseudo_bytes(p, padding);
-9: r = dtls1_write_bytes(s, TLS1_RT_HEARTBEAT, buffer, 3 + payload + padding);
+34: unsigned char *buffer, *bp;
+41: buffer = OPENSSL_malloc(1 + 2 + payload + padding);
+42: bp = buffer;
+45: *bp++ = 0;
+46: s2n(payload, bp);
+53: memcpy(bp, pl, payload);
+55: RAND_pseudo_bytes(p, padding);
+57: r = dtls1_write_bytes(s, TLS1_RT_HEARTBEAT, buffer, 3 + payload + padding);
 ```
 
-The bug is on line 7, because payload, which is read directly from the packet, is passed to memcpy causing an out-of-bounds read.
+The bug is on line 53, because payload, which is read directly from the packet, is passed to memcpy causing an out-of-bounds read.
 The output of tg is 682 lines.
 With the --head=yes option, the output is reduced to 70 lines:
 
@@ -98,7 +99,7 @@ $ valgrind --tool=taintgrind --head=yes tests/heartbleed
 0x4CE7599: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:309) | mov dword ptr [rdi], esi | Store:4 | 0x2020202 | 422a263_unknownobj <- t23_4280
 ```
 
-It is still quite verbose, but at least it shows that taint flows into memcpy where the bug was.
+It is still quite verbose, but at least it shows that taint is processed by memcpy where the bug was.
 
 ### Under the hood
 The intuition of --head=yes is to limit taint propagation to where the original variable or byte value(s) remain unmodified. This means that propagation is limited to only a few instructions dealing with data transfer without modification:
