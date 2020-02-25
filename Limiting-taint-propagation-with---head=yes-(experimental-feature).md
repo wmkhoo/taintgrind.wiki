@@ -8,6 +8,9 @@ Besides limiting the variables or bytes, another way is to limit how far the tai
 Consider the heartbleed bug (CVE-2014-0160) in function dtls1_process_heartbeat (tests/heartbleed.c):
 
 ```
+21: /* Read type and payload length first */
+22: hbtype = *p++;
+23: //! extracting the length of the payload from the heartbeat request package
 24: n2s(p, payload);
 25: pl = p;
 ...
@@ -16,6 +19,7 @@ Consider the heartbleed bug (CVE-2014-0160) in function dtls1_process_heartbeat 
 42: bp = buffer;
 45: *bp++ = 0;
 46: s2n(payload, bp);
+...
 53: memcpy(bp, pl, payload);
 55: RAND_pseudo_bytes(p, padding);
 57: r = dtls1_write_bytes(s, TLS1_RT_HEARTBEAT, buffer, 3 + payload + padding);
@@ -99,7 +103,9 @@ $ valgrind --tool=taintgrind --head=yes tests/heartbleed
 0x4CE7599: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:309) | mov dword ptr [rdi], esi | Store:4 | 0x2020202 | 422a263_unknownobj <- t23_4280
 ```
 
-It is still quite verbose, but at least it shows that taint is processed by memcpy where the bug was.
+The output shows lines 22, 24 and 32, the locations where the tainted bytes are read directly from the packet data.
+The output also shows request bytes being copied to the response buffer, and these are unmodified as well.
+It is still quite verbose, but at least memcpy shows up, which is where the bug was.
 
 ### Under the hood
 The intuition of --head=yes is to limit taint propagation to where the original variable or byte value(s) remain unmodified. This means that propagation is limited to only a few instructions dealing with data transfer without modification:
