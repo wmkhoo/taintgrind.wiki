@@ -1,10 +1,10 @@
-# Motivation
+### Motivation
 The output of tg is notoriously verbose (see issue #29). One way is to limit the variables or bytes that are tainted, but I may not know which variable or bytes to focus on yet.
 When analyzing an executable for the first time, I want to get a feel for some of the functions that process tainted data.
 
 Besides limiting the variables or bytes, another way is to limit how far the taint is propagated using the --head=yes option (think of it as similar to the Linux `head` command that reads only the first few lines of any text).
 
-# Heartbleed
+### Heartbleed
 Consider the heartbleed bug (CVE-2014-0160) in function dtls1_process_heartbeat (tests/heartbleed.c):
 
 ```
@@ -100,7 +100,7 @@ $ valgrind --tool=taintgrind --head=yes tests/heartbleed
 
 It is still quite verbose, but at least it shows that taint flows into memcpy where the bug was.
 
-# Under the hood
+### Under the hood
 The intuition of --head=yes is to limit taint propagation to where the original variable or byte value(s) remain unmodified. This means that propagation is limited to only a few instructions dealing with data transfer without modification:
 
 * Loads and Stores to/from memory
@@ -110,7 +110,7 @@ The intuition of --head=yes is to limit taint propagation to where the original 
 
 For all other instructions, no shadow variables are created, so no taint is propagated beyond the above instructions.
 
-# Experiments
+### Experiments
 I ran some tests with and without --head=yes to see how the performance varies.
 To stress tg, I ran some PDF parsers on a blank PDF, tainting all 1,114 bytes. 
 For each test case, I ran it 3 times and took the average run time.
@@ -130,5 +130,5 @@ For simple or small programs, the difference is not much.
 The difference is greater for larger, more complex programs, such as evince, and the time is reduced to about 5%, the number of lines of output is about 6-7%, and the number of unique functions is reduced to about 11%.
 There is an anomaly in the number of unique functions for pdf2txt, which prints more functions with --head=yes and it is probably a bug.
 
-# Conclusion
+### Conclusion
 The --head=yes is an option for those who want to taint all bytes or variables, but are ok with limiting how far the taint is propagated in return for some speed up.
