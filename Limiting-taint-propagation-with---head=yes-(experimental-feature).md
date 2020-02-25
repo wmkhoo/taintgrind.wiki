@@ -1,0 +1,134 @@
+# Motivation
+The output of tg is notoriously verbose (see issue #29). One way is to limit the variables or bytes that are tainted, but I may not know which variable or bytes to focus on yet.
+When analyzing an executable for the first time, I want to get a feel for some of the functions that process tainted data.
+
+Besides limiting the variables or bytes, another way is to limit how far the taint is propagated using the --head=yes option (think of it as similar to the Linux `head` command that reads only the first few lines of any text).
+
+# Heartbleed
+Consider the heartbleed bug (CVE-2014-0160) in function dtls1_process_heartbeat (tests/heartbleed.c):
+
+```
+1: n2s(p, payload);
+...
+2: unsigned char *buffer, *bp;
+3: buffer = OPENSSL_malloc(1 + 2 + payload + padding);
+4: bp = buffer;
+5: *bp++ = 0;
+6: s2n(payload, bp);
+7: memcpy(bp, pl, payload);
+8: RAND_pseudo_bytes(p, padding);
+9: r = dtls1_write_bytes(s, TLS1_RT_HEARTBEAT, buffer, 3 + payload + padding);
+```
+
+The bug is on line 7, because payload, which is read directly from the packet, is passed to memcpy causing an out-of-bounds read.
+The output of tg is 682 lines.
+With the --head=yes option, the output is reduced to 70 lines:
+
+```
+$ valgrind --tool=taintgrind --head=yes tests/heartbleed
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | movzx eax, byte ptr [rax] | Load:1 | 0x2 | t76_205 <- data[0]:1ffefffd30
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t146_95 <- t76_205
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t75_125 <- t146_95
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t147_3 <- t75_125
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t74_176 <- t147_3
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | r2_6487 <- t74_176
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t78_92 <- r2_6487
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t148_3 <- t78_92
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | t77_196 <- t148_3
+0x1089EB: dtls1_process_heartbeat (heartbleed.c:22) | r2_6488 <- t77_196
+0x1089F0: dtls1_process_heartbeat (heartbleed.c:22) | mov word ptr [rbp - 0x2a], ax | Store:2 | 0x2 | hbtype:1ffefffcb6 <- t77_196
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | movzx eax, byte ptr [rax] | Load:1 | 0x0 | t87_113 <- data[1]:1ffefffd31
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t149_2 <- t87_113
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t86_72 <- t149_2
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t150_9 <- t86_72
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t85_142 <- t150_9
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | r2_6489 <- t85_142
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t90_110 <- r2_6489
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t151_9 <- t90_110
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t89_192 <- t151_9
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t152_9 <- t89_192
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t88_87 <- t152_9
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t153_9 <- t88_87
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t91_201 <- t153_9
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t154_8 <- t91_201
+0x1089F8: dtls1_process_heartbeat (heartbleed.c:24) | t93_107 <- t154_8
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | movzx eax, byte ptr [rax] | Load:1 | 0x4 | t113_3 <- data[2]:1ffefffd32
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t159_8 <- t113_3
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t112_27 <- t159_8
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t160_5 <- t112_27
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t111_108 <- t160_5
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | r2_6490 <- t111_108
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t116_14 <- r2_6490
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t161_4 <- t116_14
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t115_28 <- t161_4
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t162_4 <- t115_28
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t114_10 <- t162_4
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t163_7 <- t114_10
+0x108A0B: dtls1_process_heartbeat (heartbleed.c:24) | t117_15 <- t163_7
+0x108A23: dtls1_process_heartbeat (heartbleed.c:32) | cmp word ptr [rbp - 0x2a], 2 | Load:2 | 0x2 | t43_748 <- hbtype:1ffefffcb6
+0x108A23: dtls1_process_heartbeat (heartbleed.c:32) | t167_2 <- t43_748
+0x108A23: dtls1_process_heartbeat (heartbleed.c:32) | t137_2 <- t167_2
+0x108A23: dtls1_process_heartbeat (heartbleed.c:32) | r19_20343 <- t137_2
+0x108A28: dtls1_process_heartbeat (heartbleed.c:32) | t171_1 <- t137_2
+0x40176D0: _dl_runtime_resolve_xsave (dl-trampoline.h:110) | mov qword ptr [rsp + 0x258], rdx | Store:8 | 0x0 | 2_unknownobj <- (t76_205)
+0x40176E8: _dl_runtime_resolve_xsave (dl-trampoline.h:113) | mov qword ptr [rsp + 0x270], rdx | Store:8 | 0x0 | 0_unknownobj <- (t85_142)
+0x40176F0: _dl_runtime_resolve_xsave (dl-trampoline.h:114) | mov qword ptr [rsp + 0x278], rdx | Store:8 | 0x0 | 0_unknownobj <- (t88_87)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t111_108)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t114_10)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t117_15)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 2_unknownobj <- (t147_3)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 0_unknownobj <- (t150_9)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 0_unknownobj <- (t153_9)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t159_8)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t162_4)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 2_unknownobj <- (t171_1)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t114_10)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 4_unknownobj <- (t117_15)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 2_unknownobj <- (t147_3)
+0x40176F8: _dl_runtime_resolve_xsave (dl-trampoline.h:116) | xsave ptr [rsp + 0x40] | Store:16 | na | 0_unknownobj <- (t150_9)
+0x4CE758F: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:306) | mov ecx, dword ptr [rsi + rdx - 4] | Load:4 | 0x2020202 | t13_8519 <- data[3]:1ffefffd33
+0x4CE758F: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:306) | t12_11906 <- t13_8519
+0x4CE758F: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:306) | r3_6740 <- t12_11906
+0x4CE7593: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:307) | mov esi, dword ptr [rsi] | Load:4 | 0x2020202 | t15_9453 <- data[3]:1ffefffd33
+0x4CE7593: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:307) | t14_5054 <- t15_9453
+0x4CE7593: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:307) | r8_1903 <- t14_5054
+0x4CE7595: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:308) | t21_3873 <- t12_11906
+0x4CE7595: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:308) | mov dword ptr [rdi + rdx - 4], ecx | Store:4 | 0x2020202 | 422a263_unknownobj <- t21_3873
+0x4CE7599: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:309) | t23_4280 <- t14_5054
+0x4CE7599: __memcpy_sse2_unaligned_erms (memmove-vec-unaligned-erms.S:309) | mov dword ptr [rdi], esi | Store:4 | 0x2020202 | 422a263_unknownobj <- t23_4280
+```
+
+It is still quite verbose, but at least it shows that taint flows into memcpy where the bug was.
+
+# Under the hood
+The intuition of --head=yes is to limit taint propagation to where the original variable or byte value(s) remain unmodified. This means that propagation is limited to only a few instructions dealing with data transfer without modification:
+
+* Loads and Stores to/from memory
+* Gets and Puts to/from registers
+* Transfers between tmp variables (RdTmps)
+* Unary transfer operations involving at least a byte of data
+
+For all other instructions, no shadow variables are created, so no taint is propagated beyond the above instructions.
+
+# Experiments
+I ran some tests with and without --head=yes to see how the performance varies.
+To stress tg, I ran some PDF parsers on a blank PDF, tainting all 1,114 bytes. 
+For each test case, I ran it 3 times and took the average run time.
+I also recorded the number of lines in the output (#lines), and the number of unique functions in the output using `awk '/\|/ {print $2}' | uniq | sort | wc -l`.
+
+Below are the results.
+
+| Test case        | --head=yes Time (#lines) [#functions] | --head=no Time (#lines) [#functions] |
+| ---------------- |--------------------------:| --------------------------:|
+| tests/sign32     | 4.541s (22)     [2]       | 4.576s     (34)        [2]  |
+| tests/heartbleed | 4.551s (70)     [3]       | 4.661s     (682)       [17] |
+| gzip -c          | 7.130s (38,670) [10]      | 14.778s    (255,831)   [15] |
+| pdf2txt          | 41.755s (226,548) [40]    | 1:02.060s  (487,654)   [24] |
+| evince           | 1:33.581s (266,219) [131] | 28:09.937s (3,977,085) [1,195] |
+
+For simple or small programs, the difference is not much.
+The difference is greater for larger, more complex programs, such as evince, and the time is reduced to about 5%, the number of lines of output is about 6-7%, and the number of unique functions is reduced to about 11%.
+There is an anomaly in the number of unique functions for pdf2txt, which prints more functions with --head=yes and it is probably a bug.
+
+# Conclusion
+The --head=yes is an option for those who want to taint all bytes or variables, but are ok with limiting how far the taint is propagated in return for some speed up.
