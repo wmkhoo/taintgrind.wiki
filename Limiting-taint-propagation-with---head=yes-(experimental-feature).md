@@ -1,5 +1,5 @@
 ### Motivation
-The output of tg is notoriously verbose (see issue #29). One way is to limit the variables or bytes that are tainted, but I may not know which variable or bytes to focus on yet.
+The output of tg is notoriously verbose (see [issue #29](https://github.com/wmkhoo/taintgrind/issues/29)). One way is to limit the variables or bytes that are tainted, but I may not know which variable or bytes to focus on yet.
 When analyzing an executable for the first time, I want to get a feel for some of the functions that process tainted data.
 
 Besides limiting the variables or bytes, another way is to limit how far the taint is propagated using the --head=yes option (think of it as similar to the Linux `head` command that reads only the first few lines of any text).
