@@ -26,4 +26,4 @@ Some other dynamic taint analysis tools I'm aware of, but have not tried (and th
 3. [bap](https://github.com/BinaryAnalysisPlatform/bap): If you want to experiment with and implement different taint rules, I hear that [bap](https://github.com/BinaryAnalysisPlatform/bap) will let you do that (but again, I have not tried it).
 4. [polytracker](https://github.com/trailofbits/polytracker): Polytracker is an LLVM pass that instruments the programs it compiles to track which bytes of an input file are operated on by which functions. It outputs a JSON file containing the function-to-input-bytes mapping.
 
-For more info on taint analysis, check out https://users.ece.cmu.edu/~aavgerin/papers/Oakland10.pdf.
+For more information on the theoretical aspects of taint analysis, check out https://users.ece.cmu.edu/~aavgerin/papers/Oakland10.pdf.
