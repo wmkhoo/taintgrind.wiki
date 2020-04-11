@@ -19,6 +19,7 @@ Let's take an example (http://bitblaze.cs.berkeley.edu/papers/dta%2B%2B-ndss11.p
     print_output(output, len);</pre>
 In this case, len is not dependent on input because it is 5 no matter which branch is taken.
 
+### Other Dynamic Taint Analysis Tools
 Some other dynamic taint analysis tools I'm aware of, but have not tried (and the info may not be up-to-date):
 1. [libdft](http://www.cs.columbia.edu/~vpk/research/libdft/): According to their paper, "in this work, we do not consider cases of implicit data flow that are in accordance with previous work on the subject". (http://nsl.cs.columbia.edu/papers/2012/libdft.vee12.pdf, Pg. 2)
 2. [triton](https://github.com/JonathanSalwan/Triton): "Dynamic Taint Analysis. (DTA) aims to detect which data and instructions along an execution depend on user input. We consider direct tainting.(https://triton.quarkslab.com/files/DIMVA2018-deobfuscation-salwan-bardin-potet.pdf, Pg. 6)
