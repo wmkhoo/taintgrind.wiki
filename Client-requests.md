@@ -1,5 +1,3 @@
-## Introduction
-
 Client requests allows you to perform fine-grained actions during execution.
 
 ### TNT_TAINT and TNT_UNTAINT
