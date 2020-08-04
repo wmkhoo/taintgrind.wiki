@@ -38,4 +38,4 @@ Tg typically prints instructions that process tainted data, which can get quite 
 
 ### TNT_STACKTRACE
 
-The `TNT_STACKTRACE` request is a helper for determining what the stack trace is at a certain place in the program. It may be useful for debugging or analysing the program. It is called without any arguments.
+The `TNT_STACKTRACE` request is a helper for determining what the execution stack trace is at a certain point in the program. This may be useful for debugging or analysing the program. It is called without any arguments.
