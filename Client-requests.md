@@ -1,4 +1,6 @@
 Client requests allows you to perform fine-grained actions during execution.
+To use these requests, you will need to include the `taintgrind.h` header file.
+And since `taintgrind.h` is in the `taintgrind` directory, and it makes use of `valgrind.h`, you will also need to include the `taintgrind` and `valgrind-xxx/include` directories when compiling your executable.
 
 ### TNT_TAINT and TNT_UNTAINT
 
