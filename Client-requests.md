@@ -5,7 +5,7 @@ And since `taintgrind.h` is in the `taintgrind` directory, and it makes use of `
 ### TNT_TAINT and TNT_UNTAINT
 
 The `TNT_TAINT` and `TNT_UNTAINT` requests are probably the most intuitive to use. 
-Use these to introduce or remove taint from a variable or memory location in the program. E.g.
+Use these to introduce or remove taint from a variable or memory location in the program. For example,
 
 ```
 int a;
@@ -30,9 +30,10 @@ int a = 1000, b, c, t_b, t_c;
 TNT_TAINT(&a, sizeof(a));
 b = a;
 c = a & 8;
-t_b = TNT_IS_TAINTED(t, &b, sizeof(b)); // On a 32-bit PC, t_b will be 0xffffffff
-t_c = TNT_IS_TAINTED(t, &c, sizeof(c)); // On a 32-bit PC, t_c will be 0x8
+TNT_IS_TAINTED(t_b, &b, sizeof(b)); // On a 32-bit PC, t_b will be 0xffffffff
+TNT_IS_TAINTED(t_c, &c, sizeof(c)); // On a 32-bit PC, t_c will be 0x8
 ```
+Check out `tests/checktaint.c` for a full example.
 
 ### TNT_START_PRINT and TNT_STOP_PRINT
 
@@ -40,4 +41,5 @@ Tg typically prints instructions that process tainted data, which can get quite 
 
 ### TNT_STACKTRACE
 
-The `TNT_STACKTRACE` request is a helper for determining what the execution stack trace is at a certain point in the program. This may be useful for debugging or analysing the program. It is called without any arguments.
+The `TNT_STACKTRACE` request is a helper for printing the execution stack trace at a certain point in the program. 
+This may be useful for debugging or analysing the program. It is called without any arguments.
