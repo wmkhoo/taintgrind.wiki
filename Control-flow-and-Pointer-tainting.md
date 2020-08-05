@@ -17,7 +17,7 @@ Let's take an example (http://bitblaze.cs.berkeley.edu/papers/dta%2B%2B-ndss11.p
         len = 5;
     }
     print_output(output, len);</pre>
-In this case, len is not dependent on input because it is 5 no matter which branch is taken.
+In this case, len has a control-flow dependence on input. However, len is not dependent on input because it is 5 no matter which branch is taken, so transferring taint from input to len may be considered incorrect.
 
 ### Other Dynamic Taint Analysis Tools
 Some other dynamic taint analysis tools I'm aware of, but have not tried (and the info may not be up-to-date):
