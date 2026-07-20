@@ -6,7 +6,7 @@ Using the sign32.c example, run with
 
 Save to a trace file with
 
-        [valgrind-x.xx.x] ./inst/bin/valgrind --tool=taintgrind --smt2=yes --trace-file /tmp/sign32.trace ~/sign32
+        [valgrind-x.xx.x] ./inst/bin/valgrind --tool=taintgrind --smt2=yes --trace-file=/tmp/sign32.trace ~/sign32
 
 Use z3 (https://github.com/Z3Prover/z3) to solve for alternative input values with
 
